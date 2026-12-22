@@ -351,7 +351,31 @@ textarea:focus {
   }
 
 }
+/* LEDAKAN KERTAS */
 
+.confetti {
+  position: fixed;
+  width: 9px;
+  height: 13px;
+  top: 50%;
+  left: 50%;
+  z-index: 9999999;
+  pointer-events: none;
+  animation: confettiExplosion 2.5s ease-out forwards;
+}
+
+@keyframes confettiExplosion {
+  0% {
+    transform: translate(0,0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(var(--x),var(--y))
+               rotate(var(--rot)) scale(.5);
+    opacity: 0;
+  }
+  }
 </style>
 </head>
 
@@ -474,7 +498,7 @@ textarea:focus {
       Gaa
     </button>
 
-    <button onclick="choose(3,'Emm...','haha🤣🤣 canda, Hfmmmmmm 😓🤔 brarti ya/ga, tapi lebih ke ga ya?')">
+    <button onclick="choose(3,'Emm...','haha🤣🤣 canda, Hfmmmmmm 😓🤔 brarti ya/ga')">
       Emm...
     </button>
 
@@ -632,7 +656,9 @@ textarea:focus {
     Pilih salah satu jawaban, yaa.
   </p>
 
-  <button onclick="go(9)">Lanjut ➜</button>
+<button onclick="go(9); setTimeout(fullScreenExplosion, 200)">
+  Ada pesan untukmu 💌
+</button>
 
 </div>
 </section>
@@ -733,9 +759,9 @@ textarea:focus {
 
   </div>
 
-  <button onclick="go(11)">
-    Buka kejutan terakhir 🎉
-  </button>
+<button onclick="go(11); setTimeout(ledakanKertas,300)">
+  Buka kejutan terakhir 🎉
+</button>
 
 </div>
 </section>
@@ -755,7 +781,7 @@ textarea:focus {
   <p>
     Terima kasih yaa sudah membuka kejutan kecil ini.
     Sebelum selesai, kirim jawabanmu sebagai kejutan
-    untuk pembuat website ini.
+    untuk pembuat website ini, terimakasih ya I LOVE YOU SAYANG
   </p>
 
   <button id="sendBtn" onclick="sendAnswers()">
@@ -1256,7 +1282,51 @@ function toggleMusik(){
   }
 
 }
+/* LEDAKAN KERTAS WARNA-WARNI */
 
+function ledakanKertas() {
+
+  const warna = [
+    "#ff4f81",
+    "#ffcc00",
+    "#00c9ff",
+    "#a855f7",
+    "#00d084",
+    "#ff8c42",
+    "#ffffff"
+  ];
+
+  for(let i=0; i<180; i++) {
+
+    const kertas = document.createElement("div");
+
+    kertas.className = "confetti";
+
+    kertas.style.backgroundColor =
+      warna[Math.floor(Math.random()*warna.length)];
+
+    const sudut = Math.random()*Math.PI*2;
+    const jarak = 150 + Math.random()*450;
+
+    const x = Math.cos(sudut)*jarak;
+    const y = Math.sin(sudut)*jarak + 200;
+
+    kertas.style.setProperty("--x",x+"px");
+    kertas.style.setProperty("--y",y+"px");
+    kertas.style.setProperty("--rot",
+      Math.random()*1440+"deg");
+
+    kertas.style.animationDuration =
+      (1.5+Math.random()*2)+"s";
+
+    document.body.appendChild(kertas);
+
+    setTimeout(()=>{
+      kertas.remove();
+    },4000);
+
+  }
+}
 </script>
 
 </body>
