@@ -1207,4 +1207,57 @@ function openSky(){
 
 setInterval(createFlower,1500);
 
-</scr
+</script>
+
+
+<!-- MUSIK WEBSITE -->
+
+<audio id="musik" loop>
+
+  <source src="musik.mp3" type="audio/mpeg">
+
+</audio>
+
+
+<button id="tombolMusik" onclick="toggleMusik()">
+
+  🎵 Putar Musik
+
+</button>
+
+
+<script>
+
+const musik = document.getElementById("musik");
+
+const tombol = document.getElementById("tombolMusik");
+
+
+function toggleMusik(){
+
+  if(musik.paused){
+
+    musik.play().then(()=>{
+
+      tombol.innerHTML = "⏸️ Jeda Musik";
+
+    }).catch(()=>{
+
+      tombol.innerHTML = "⚠️ Musik gagal diputar";
+
+    });
+
+  }else{
+
+    musik.pause();
+
+    tombol.innerHTML = "🎵 Putar Musik";
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
