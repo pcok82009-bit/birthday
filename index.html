@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Birthday Surprise 💗</title>
+
+<!-- EMAILJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  color: #60465f;
+  background: linear-gradient(135deg,#ffe3ed,#fff2d5,#e4f5ff);
+}
+
+/* TOMBOL MUSIK */
+
+#tombolMusik {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  background: #ff4f81;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+
+/* HALAMAN */
+
+.page {
+  display: none;
+  min-height: 100vh;
+  padding: 28px 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.page.active {
+  display: flex;
+  animation: pageFade .7s ease;
+}
+
+@keyframes pageFade {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* KARTU */
+
+.card {
+  width: min(560px,100%);
+  padding: 30px 23px;
+  text-align: center;
+  background: #ffffffdf;
+  border: 3px solid white;
+  border-radius: 30px;
+  box-shadow: 0 15px 45px #9d719333;
+}
+
+h1 {
+  font-size: clamp(2.2rem,8vw,3.7rem);
+  color: #e56f9e;
+  margin: 14px 0;
+}
+
+h2 {
+  color: #9874c9;
+  margin: 12px 0;
+}
+
+p {
+  line-height: 1.7;
+  font-size: 1.02rem;
+}
+
+.small {
+  color: #987f98;
+  font-size: .9rem;
+}
+
+/* TOMBOL */
+
+button {
+  border: 0;
+  border-radius: 30px;
+  padding: 13px 20px;
+  margin: 7px;
+  background: #e975a5;
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #c85c89;
+  transition: transform .2s;
+}
+
+button.alt {
+  background: #9b80ce;
+  box-shadow: 0 5px 0 #7960aa;
+}
+
+button:active {
+  transform: scale(.95);
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+/* PILIHAN JAWABAN */
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+/* KOLOM JAWABAN */
+
+textarea {
+  width: 100%;
+  min-height: 130px;
+  resize: vertical;
+  padding: 15px;
+  border: 2px solid #edb4ce;
+  border-radius: 15px;
+  outline: none;
+  font-family: inherit;
+  font-size: 1rem;
+  color: #60465f;
+  background: #fffafd;
+}
+
+textarea:focus {
+  border-color: #e975a5;
+}
+
+/* GALERI */
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.photo-box {
+  background: white;
+  border: 5px solid white;
+  border-radius: 17px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px #9b779933;
+}
+
+.photo-box img {
+  display: block;
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+
+.caption {
+  padding: 8px;
+  font-size: .85rem;
+  color: #896b88;
+}
+
+/* PESAN */
+
+.note {
+  background: #fff2f7;
+  border-radius: 18px;
+  padding: 15px;
+  margin: 15px 0;
+}
+
+.footer {
+  font-size: .78rem;
+  color: #ad91a9;
+  margin-top: 18px;
+}
+
+/* BUNGA BERJATUHAN */
+
+.flower {
+  position: fixed;
+  top: -40px;
+  z-index: 9999;
+  pointer-events: none;
+  animation: flowerFall linear forwards;
+}
+
+@keyframes flowerFall {
+  0% {
+    transform: translateY(-40px) rotate(0deg);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: .9;
+  }
+
+  100% {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* LEDAKAN */
+
+.fireworks-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.firework-particle {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  font-size: var(--size);
+  animation: fireworkExplode var(--duration) ease-out forwards;
+}
+
+@keyframes fireworkExplode {
+  0% {
+    transform: translate(0,0) scale(0);
+    opacity: 1;
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(
+      calc(var(--x)*.3),
+      calc(var(--y)*.3)
+    ) scale(1.3);
+  }
+
+  100% {
+    transform: translate(var(--x),var(--y))
+      rotate(360deg) scale(.5);
+    opacity: 0;
+  }
+}
+
+.firework-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 999998;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255,220,240,.5),
+    transparent 75%
+  );
+  animation: flashEffect .5s ease-out forwards;
+}
+
+@keyframes flashEffect {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* PEMBUKAAN AWAN */
+
+.sky-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000000;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#8bc8f0,#e5f5ff);
+}
+
+.cloud {
+  position: absolute;
+  width: var(--size);
+  height: 45px;
+  left: var(--x);
+  top: var(--y);
+  background: white;
+  border-radius: 50px;
+  transition: transform 1.5s ease,opacity 1.5s;
+}
+
+.cloud:before,
+.cloud:after {
+  content: "";
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+}
+
+.cloud:before {
+  width: 55px;
+  height: 55px;
+  top: -25px;
+  left: 20px;
+}
+
+.cloud:after {
+  width: 60px;
+  height: 60px;
+  top: -30px;
+  right: 15px;
+}
+
+.sky-opening.open .cloud.left {
+  transform: translateX(-120vw);
+  opacity: 0;
+}
+
+.sky-opening.open .cloud.right {
+  transform: translateX(120vw);
+  opacity: 0;
+}
+
+@media(max-width:390px) {
+
+  .photo-box img {
+    height: 145px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HALAMAN 1 -->
+
+<section class="page active" id="p1">
+<div class="card">
+
+  <div style="font-size:4.5rem">🎂🎈</div>
+
+  <p>HARI SPESIAL HARI INI</p>
+
+  <h1>Happy Birthday!</h1>
+
+  <h2>Untuk Kamu sayang💗</h2>
+
+  <p>
+    Selamat bertambah usia! Semoga hari ini dipenuhi
+    kebahagiaan, tawa, dan banyak kejutan menyenangkan.
+  </p>
+
+  <button onclick="go(2);setTimeout(openSky,100)">
+    Buka Kejutan
+  </button>
+
+  <div class="footer">
+    Ada sesuatu yang sudahku siapkan untukmu ✨
+  </div>
+
+</div>
+</section>
+
+
+<!-- PERTANYAAN 1 -->
+
+<section class="page" id="p2">
+<div class="card">
+
+  <div style="font-size:4.5rem">🤔</div>
+
+  <p>PERTANYAAN 1</p>
+
+  <h2>Hari ini hari apa hayooo?</h2>
+
+  <div class="answers">
+
+    <button onclick="choose(1,'Hari biasa','Wah, kok hari biasa, yaudah hari ini tetap spesial karena ada kamu! 💗')">
+      Hari biasa
+    </button>
+
+    <button class="alt" onclick="choose(1,'Hari ulang tahunku!','Betul sekali! Hari ini adalah waktunya kamu ulang tahun! 🎉')">
+      Hari yang spesial!
+    </button>
+
+  </div>
+
+  <p id="feedback2" class="small">
+    Pilih salah satu jawaban, yaa.
+  </p>
+
+  <button onclick="go(3)">Lanjut ➜</button>
+
+</div>
+</section>
+
+
+<!-- PERTANYAAN 2 -->
+
+<section class="page" id="p3">
+<div class="card">
+
+  <div style="font-size:4.5rem">🎁</div>
+
+  <p>PERTANYAAN 2</p>
+
+  <h2>Bagaimana dengan hadiah yang kuberikan?</h2>
+
+  <div class="answers">
+
+    <button onclick="choose(2,'Sangat suka','Ya, terima kasih telah suka dengan apa yang kuberikan walaupun sederhana. 😆')">
+      Sangat suka
+    </button>
+
+    <button class="alt" onclick="choose(2,'Tidak suka','Yah, memang hadiahku sederhana tidak seperti yang lain.')">
+      Tidak suka
+    </button>
+
+  </div>
+
+  <p id="feedback3" class="small">
+    Pilih salah satu jawaban, yaa.
+  </p>
+
+  <button onclick="go(4)">Lanjut ➜</button>
+
+</div>
+</section>
+
+
+<!-- PERTANYAAN 3 -->
+
+<section class="page" id="p4">
+<div class="card">
+
+  <div style="font-size:4.5rem">👉👈</div>
+
+  <p>PERTANYAAN 3</p>
+
+  <h2>Sayang mau ga jadi pacar aku.....</h2>
+
+  <div class="answers">
+
+    <button onclick="choose(3,'Mau','Yakin nih mau 🥰')">
+      Mau
+    </button>
+
+    <button class="alt" onclick="choose(3,'Gaa','haha canda🤣🤣, Hfmmm, yaudah lah memang aku tidaklah sempurna 😓')">
+      Gaa
+    </button>
+
+    <button onclick="choose(3,'Emm...','haha🤣🤣 canda, Hfmmmmmm 😓🤔 brarti ya/ga')">
+      Emm...
+    </button>
+
+  </div>
+
+  <p id="feedback4" class="small">
+    Pilih salah satu jawaban, yaa.
+  </p>
+
+  <button onclick="go(5)">Lanjut ➜</button>
+
+</div>
+</section>
+
+
+<!-- PERTANYAAN 4 -->
+
+<section class="page" id="p5">
+<div class="card">
+
+  <div style="font-size:4.5rem">💗</div>
+
+  <p>PERTANYAAN 4</p>
+
+  <h2>
+    Kalau suatu saat kita bertemu dan kupeluk, kamu mau?
+  </h2>
+
+  <div class="answers">
+
+    <button onclick="choose(4,'Mau banget','Hehehe, aku tunggu ya! ❤️')">
+      Mau banget ❤️
+    </button>
+
+    <button class="alt" onclick="choose(4,'Tentu saja','Semoga bisa segera terwujud! 🥰')">
+      Tentu saja 🥰
+    </button>
+
+  </div>
+
+  <p id="feedback5" class="small">
+    Pilih salah satu jawaban, yaa.
+  </p>
+
+  <button onclick="go(6)">Lanjut ➜</button>
+
+</div>
+</section>
+
+
+<!-- PERTANYAAN 5 -->
+
+<section class="page" id="p6">
+<div class="card">
+
+  <div style="font-size:4.5rem">💗</div>
+
+  <p>PERTANYAAN 5</p>
+
+  <h2>
+    Emmm.... apa harapan yang kamu harapkan,
+    dan kasih kata-kata untukku?
+    Ungkapkan semua perasaan entah suka atau tidak suka,
+    ungkapkan saja semuanya di sini yaa.
+  </h2>
+
+  <textarea
+    id="jawaban6"
+    rows="6"
+    placeholder="Ketik jawabanmu sendiri..."
+  ></textarea>
+
+  <button onclick="simpanJawaban6()">
+    Simpan Jawaban
+  </button>
+
+  <p id="feedback6" class="small">
+    Tuliskan jawabanmu di sini yaa. ❤️
+  </p>
+
+  <button onclick="go(7)">
+    Lanjut ➜
+  </button>
+
+</div>
+</section>
+
+
+<!-- PERTANYAAN 6 -->
+
+<section class="page" id="p7">
+<div class="card">
+
+  <div style="font-size:4.5rem">🥺</div>
+
+  <p>PERTANYAAN 6</p>
+
+  <h2>
+    Apa hal yang paling kamu sukai dari diriku?
+  </h2>
+
+  <div class="answers">
+
+    <button onclick="choose(6,'Sifat dan kepribadianmu','Hehehe, terima kasih sudah menyukai diriku apa adanya! ❤️')">
+      Sifat dan kepribadianmu
+    </button>
+
+    <button class="alt" onclick="choose(6,'Perhatianmu','Aku akan berusaha selalu memberikan perhatian terbaik! 💗')">
+      Perhatianmu dan kasih sayang mu
+    </button>
+
+    <button onclick="choose(6,'Semuanya','Wah, semuanya? Terima kasih banyak! 🥰')">
+      Semuanya.
+    </button>
+
+  </div>
+
+  <p id="feedback7" class="small">
+    Pilih salah satu jawaban, yaa.
+  </p>
+
+  <button onclick="go(8)">Lanjut ➜</button>
+
+</div>
+</section>
+
+
+<!-- PERTANYAAN 7 -->
+
+<section class="page" id="p8">
+<div class="card">
+
+  <div style="font-size:4.5rem">💞</div>
+
+  <p>PERTANYAAN 7</p>
+
+  <h2>
+    Menurutmu apakah aku ini sepesial?
+  </h2>
+
+  <div class="answers">
+
+    <button onclick="choose(7,'ya','❤️')">
+      ya
+    </button>
+
+    <button class="alt" onclick="choose(7,'tidak','')">
+      tidak
+    </button>
+
+
+  </div>
+
+  <p id="feedback8" class="small">
+    Pilih salah satu jawaban, yaa.
+  </p>
+
+  <button onclick="go(9)">Lanjut ➜</button>
+
+</div>
+</section>
+
+
+<!-- GALERI FOTO -->
+
+<section class="page" id="p9">
+<div class="card">
+
+  <div style="font-size:4.5rem">📸</div>
+
+  <h1>Galeri Foto</h1>
+
+  <p>
+    Beberapa foto yang tidak akan bisa terulang lagi
+    dengan momen yang spesial. 💗
+  </p>
+
+  <div class="photo-grid">
+
+    <div class="photo-box">
+      <img src="foto1.jpg" alt="Foto 1">
+      <div class="caption">
+        Ekspresi yang paling kusukai karena pose imut sekali.
+      </div>
+    </div>
+
+    <div class="photo-box">
+      <img src="foto2.jpg" alt="Foto 2">
+      <div class="caption">
+        Foto dengan keadaan bocor dan tidak sadar 😭🤣
+      </div>
+    </div>
+
+    <div class="photo-box">
+      <img src="foto3.jpg" alt="Foto 3">
+      <div class="caption">
+        Manisnya.
+      </div>
+    </div>
+
+    <div class="photo-box">
+      <img src="foto4.jpg" alt="Foto 4">
+      <div class="caption">
+        Pertama kali foto bersama yang sangat berarti.
+      </div>
+    </div>
+
+  </div>
+
+  <p class="small">
+    Tak menyangka hubungan kita sudah sedikit lama,
+    tetapi rasanya seperti baru kemarin aku mengenalmu,
+    seperti baru kemarin kita bersenang-senang.
+  </p>
+
+  <button onclick="go(10)">
+    Ada pesan untukmu 💌
+  </button>
+
+</div>
+</section>
+
+
+<!-- PESAN -->
+
+<section class="page" id="p10">
+<div class="card">
+
+  <div style="font-size:4.5rem">💌🌷</div>
+
+  <h1>Pesan Untukmu</h1>
+
+  <div class="note">
+
+    <p>
+      Selamat ulang tahun! Semoga selalu diberi kesehatan,
+      dipermudah dalam setiap urusan, dikelilingi orang-orang baik,
+      dan diberi kekuatan untuk meraih semua cita-cita.
+
+      Yah walaupun aku bukanlah siapa-siapa bagimu,
+      tapi aku tetap bersyukur bisa mengenalmu.
+
+      Walaupun kita telah melewati hal yang sulit bersama,
+      walaupun kita pernah saling marah,
+      tapi aku bahagia kita masih kembali untuk bersama
+      walaupun cuma teman.
+    </p>
+
+    <p>
+      Teruslah menjadi dirimu sendiri.
+      Semoga hal-hal baik selalu menemukan jalan
+      untuk datang kepadamu. 💖
+    </p>
+
+    <p>I LOVE YOU SAYANG!!</p>
+
+  </div>
+
+  <button onclick="go(11)">
+    Buka kejutan terakhir 🎉
+  </button>
+
+</div>
+</section>
+
+
+<!-- HALAMAN TERAKHIR -->
+
+<section class="page" id="p11">
+<div class="card">
+
+  <div style="font-size:4.5rem">🎂🥳🎊</div>
+
+  <h1>Once Again,<br>Happy Birthday!</h1>
+
+  <h2>Semoga bahagia selalu 💗</h2>
+
+  <p>
+    Terima kasih yaa sudah membuka kejutan kecil ini.
+    Sebelum selesai, kirim jawabanmu sebagai kejutan
+    untuk pembuat website ini.
+  </p>
+
+  <button id="sendBtn" onclick="sendAnswers()">
+    Kirim semua jawaban 💌
+  </button>
+
+  <p id="sendStatus" class="small" aria-live="polite">
+    Jawaban akan dikirim sekaligus setelah tombol ini ditekan.
+  </p>
+
+  <button class="alt" onclick="restartWebsite()">
+    Ulangi dari awal ↻
+  </button>
+
+  <div class="footer">
+    Made with love & good wishes ✨
+  </div>
+
+</div>
+</section>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+/* KONFIGURASI EMAILJS */
+
+const EMAILJS_PUBLIC_KEY = "gFC8lxGhTWh6NlMVd";
+
+const EMAILJS_SERVICE_ID = "service_jfrlpai";
+
+const EMAILJS_TEMPLATE_ID = "template_efhnxqs";
+
+
+/* PENYIMPANAN JAWABAN */
+
+const answers = {
+
+  answer1: "Belum dijawab",
+  answer2: "Belum dijawab",
+  answer3: "Belum dijawab",
+  answer4: "Belum dijawab",
+  answer5: "",
+  answer6: "Belum dijawab",
+  answer7: "Belum dijawab"
+
+};
+
+
+/* INISIALISASI EMAILJS */
+
+if(window.emailjs){
+
+  emailjs.init({
+    publicKey: EMAILJS_PUBLIC_KEY
+  });
+
+}
+
+
+/* PINDAH HALAMAN */
+
+function go(n){
+
+  document.querySelectorAll(".page").forEach(p=>{
+    p.classList.remove("active");
+  });
+
+  document.getElementById("p"+n).classList.add("active");
+
+  window.scrollTo(0,0);
+
+}
+
+
+/* MEMILIH JAWABAN */
+
+function choose(number,value,message){
+
+  answers["answer"+number] = value;
+
+  document.getElementById(
+    "feedback"+(number+1)
+  ).textContent = message;
+
+}
+
+
+/* MENYIMPAN JAWABAN NOMOR 5 */
+
+function simpanJawaban6(){
+
+  const jawaban = document.getElementById("jawaban6").value.trim();
+
+  const feedback = document.getElementById("feedback6");
+
+  if(jawaban === ""){
+
+    feedback.textContent =
+      "Tulis jawabanmu terlebih dahulu yaa. 💗";
+
+    return;
+
+  }
+
+  answers.answer5 = jawaban;
+
+  feedback.textContent =
+    "Jawaban berhasil disimpan! ❤️";
+
+}
+
+
+/* MENGIRIM JAWABAN EMAIL */
+
+async function sendAnswers(){
+
+  const status = document.getElementById("sendStatus");
+
+  const btn = document.getElementById("sendBtn");
+
+  /* Ambil jawaban nomor 5 secara langsung */
+
+  answers.answer5 =
+    document.getElementById("jawaban6").value.trim();
+
+
+  /* PERIKSA JAWABAN */
+
+  if(
+
+    answers.answer1 === "Belum dijawab" ||
+
+    answers.answer2 === "Belum dijawab" ||
+
+    answers.answer3 === "Belum dijawab" ||
+
+    answers.answer4 === "Belum dijawab" ||
+
+    answers.answer5 === "" ||
+
+    answers.answer6 === "Belum dijawab" ||
+
+    answers.answer7 === "Belum dijawab"
+
+  ){
+
+    status.textContent =
+      "Masih ada jawaban yang belum diisi. 💗";
+
+    return;
+
+  }
+
+
+  /* PERIKSA EMAILJS */
+
+  if(!window.emailjs){
+
+    status.textContent =
+      "EmailJS gagal dimuat.";
+
+    return;
+
+  }
+
+
+  btn.disabled = true;
+
+  status.textContent =
+    "Sedang mengirim jawaban... 💌";
+
+
+  try{
+
+    const response = await emailjs.send(
+
+      EMAILJS_SERVICE_ID,
+
+      EMAILJS_TEMPLATE_ID,
+
+      {
+
+        answer1: answers.answer1,
+
+        answer2: answers.answer2,
+
+        answer3: answers.answer3,
+
+        answer4: answers.answer4,
+
+        answer5: answers.answer5,
+
+        answer6: answers.answer6,
+
+        answer7: answers.answer7,
+
+        submitted_at: new Date().toLocaleString("id-ID")
+
+      }
+
+    );
+
+
+    console.log("EmailJS berhasil:",response);
+
+    status.textContent =
+      "Berhasil! Semua jawaban sudah dikirim. 💖";
+
+
+  }catch(error){
+
+    console.error("EmailJS Error:",error);
+
+    status.textContent =
+      "Gagal mengirim. Periksa konfigurasi EmailJS.";
+
+    btn.disabled = false;
+
+  }
+
+}
+
+
+/* ULANGI WEBSITE */
+
+function restartWebsite(){
+
+  answers.answer1 = "Belum dijawab";
+  answers.answer2 = "Belum dijawab";
+  answers.answer3 = "Belum dijawab";
+  answers.answer4 = "Belum dijawab";
+  answers.answer5 = "";
+  answers.answer6 = "Belum dijawab";
+  answers.answer7 = "Belum dijawab";
+
+  document.getElementById("jawaban6").value = "";
+
+  document.getElementById("sendBtn").disabled = false;
+
+  document.getElementById("sendStatus").textContent =
+    "Jawaban akan dikirim sekaligus setelah tombol ini ditekan.";
+
+  document.getElementById("feedback6").textContent =
+    "Tuliskan jawabanmu di sini yaa. ❤️";
+
+  for(let i=2;i<=8;i++){
+
+    const feedback = document.getElementById("feedback"+i);
+
+    if(feedback){
+
+      feedback.textContent = "Pilih salah satu jawaban, yaa.";
+
+    }
+
+  }
+
+  go(1);
+
+}
+
+
+/* BUNGA BERJATUHAN */
+
+function createFlower(){
+
+  const flower = document.createElement("div");
+
+  const flowers = [
+    "🌸","🌷","🌺","🌼","💮"
+  ];
+
+  flower.className = "flower";
+
+  flower.textContent =
+    flowers[Math.floor(Math.random()*flowers.length)];
+
+  flower.style.left =
+    Math.random()*100+"vw";
+
+  flower.style.fontSize =
+    (14+Math.random()*16)+"px";
+
+  flower.style.animationDuration =
+    (6+Math.random()*6)+"s";
+
+  document.body.appendChild(flower);
+
+  setTimeout(()=>{
+
+    flower.remove();
+
+  },12000);
+
+}
+
+
+/* LEDAKAN GALERI */
+
+function fullScreenExplosion(){
+
+  const screen = document.createElement("div");
+
+  screen.className = "fireworks-screen";
+
+  document.body.appendChild(screen);
+
+  const decorations = [
+
+    "🌸","🌹","🌺","🌷","💮",
+    "✨","💖","💕","⭐","🎊","🎉"
+
+  ];
+
+
+  function burst(x,y){
+
+    const flash = document.createElement("div");
+
+    flash.className = "firework-flash";
+
+    document.body.appendChild(flash);
+
+    setTimeout(()=>{
+
+      flash.remove();
+
+    },500);
+
+
+    for(let i=0;i<30;i++){
+
+      const particle = document.createElement("div");
+
+      particle.className = "firework-particle";
+
+      const angle = Math.PI*2*i/30;
+
+      const distance = 100+Math.random()*180;
+
+      particle.textContent =
+        decorations[
+          Math.floor(Math.random()*decorations.length)
+        ];
+
+      particle.style.setProperty("--left",x+"px");
+
+      particle.style.setProperty("--top",y+"px");
+
+      particle.style.setProperty(
+        "--x",
+        Math.cos(angle)*distance+"px"
+      );
+
+      particle.style.setProperty(
+        "--y",
+        Math.sin(angle)*distance+"px"
+      );
+
+      particle.style.setProperty(
+        "--size",
+        (18+Math.random()*15)+"px"
+      );
+
+      particle.style.setProperty(
+        "--duration",
+        (1.5+Math.random())+"s"
+      );
+
+      screen.appendChild(particle);
+
+    }
+
+  }
+
+
+  burst(innerWidth*.5,innerHeight*.5);
+
+  setTimeout(()=>{
+    burst(innerWidth*.2,innerHeight*.3);
+  },300);
+
+  setTimeout(()=>{
+    burst(innerWidth*.8,innerHeight*.3);
+  },600);
+
+  setTimeout(()=>{
+    burst(innerWidth*.5,innerHeight*.7);
+  },900);
+
+
+  setTimeout(()=>{
+
+    screen.remove();
+
+  },4000);
+
+}
+
+
+/* PEMBUKAAN AWAN */
+
+function openSky(){
+
+  const sky = document.createElement("div");
+
+  sky.className = "sky-opening";
+
+
+  for(let i=0;i<6;i++){
+
+    const cloud = document.createElement("div");
+
+    cloud.className =
+      "cloud "+(i%2===0?"left":"right");
+
+    cloud.style.setProperty("--size","120px");
+
+    cloud.style.setProperty("--x",(i*18)+"vw");
+
+    cloud.style.setProperty("--y",(i*15)+"vh");
+
+    sky.appendChild(cloud);
+
+  }
+
+
+  document.body.appendChild(sky);
+
+  setTimeout(()=>{
+
+    sky.classList.add("open");
+
+  },300);
+
+
+  setTimeout(()=>{
+
+    sky.remove();
+
+  },2200);
+
+}
+
+
+/* AKTIFKAN BUNGA */
+
+setInterval(createFlower,1500);
+
+</scr
